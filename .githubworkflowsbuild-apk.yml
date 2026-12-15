@@ -30,9 +30,12 @@ jobs:
           gradle-version: '8.9'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          accept-android-sdk-licenses: true
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Create Android application
+      - name: Create Android project
         run: |
           mkdir -p app/src/main/java/com/bizmanager/app
           mkdir -p app/src/main/res/values
@@ -45,6 +48,7 @@ jobs:
                   gradlePluginPortal()
               }
           }
+
           dependencyResolutionManagement {
               repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
               repositories {
@@ -52,6 +56,7 @@ jobs:
                   mavenCentral()
               }
           }
+
           rootProject.name = "BizManager"
           include ':app'
           EOF
@@ -96,18 +101,22 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <uses-permission android:name="android.permission.INTERNET" />
+
               <application
                   android:allowBackup="false"
                   android:label="BizManager"
                   android:theme="@style/AppTheme"
                   android:usesCleartextTraffic="false">
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -125,6 +134,7 @@ jobs:
           import android.webkit.WebResourceRequest;
 
           public class MainActivity extends Activity {
+
               private WebView webView;
 
               @Override
@@ -145,7 +155,7 @@ jobs:
                   webView.setWebViewClient(new WebViewClient() {
                       @Override
                       public boolean shouldOverrideUrlLoading(
-                              WebView view, WebResourceRequest request) {
+                          WebView view, WebResourceRequest request) {
                           return false;
                       }
                   });
@@ -178,12 +188,14 @@ jobs:
           }
           EOF
 
-      - name: Build APK
+      - name: Build Android APK
         run: gradle assembleDebug
 
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: BizManager-Android-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
           
